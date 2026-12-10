@@ -20,6 +20,7 @@
             RMincorporationID: "FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk",
             RIBC_id: "FDaX363r1ooANA9A2erhehhigNTnidq3o4",
             RM_CertificateIssuer_id: "FFCpiaZi31TpbYw5q5VNk8qJMeDiTLgsrE",
+            RM_OfferLetterIssuer_id: "FC2tbYxK5J7GDLiW94DhvfqFLpSjyQDc4F",
             //sendAmt: 0.001,
             //fee: 0.0005,
         }
@@ -255,8 +256,8 @@
 <body onload="onLoadStartUp()">
     <div id="loading_page">
         <div id="loading_page_content">
-            <h4>Verifying Certificate</h4>
-            <p>Please wait while we verify your certificate</p>
+            <h4 id="loading_title">Verifying Certificate</h4>
+            <p id="loading_subtitle">Please wait while we verify your certificate</p>
         </div>
         <div class="verification-steps">
             <div class="step">
@@ -264,8 +265,8 @@
                     <sm-spinner></sm-spinner>
                 </div>
                 <p>
-                    Verifying if this certificate was <strong>issued by Authorized Blockchain Issuer ID</strong>
-                    FFCpiaZi31TpbYw5q5VNk8qJMeDiTLgsrE
+                    Verifying if this <span class="doc-label">certificate</span> was <strong>issued by Authorized Blockchain Issuer ID</strong>
+                    <span id="step_issuer_id">FFCpiaZi31TpbYw5q5VNk8qJMeDiTLgsrE</span>
                 </p>
             </div>
             <div class="step">
@@ -273,7 +274,7 @@
                     <sm-spinner></sm-spinner>
                 </div>
                 <p>
-                    Verifying if this certificate was <strong>correctly sent to approved Blockchain ID</strong>
+                    Verifying if this <span class="doc-label">certificate</span> was <strong>correctly sent to approved Blockchain ID</strong>
                     FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk, or FDaX363r1ooANA9A2erhehhigNTnidq3o4
                 </p>
             </div>
@@ -282,7 +283,7 @@
                     <sm-spinner></sm-spinner>
                 </div>
                 <p>
-                    Verifying if <strong>blockchain data starts with CERTIFICATE OF INTERNSHIP</strong>, and
+                    Verifying if <strong>blockchain data starts with <span id="step_prefix">CERTIFICATE OF INTERNSHIP</span></strong>, and
                     verification link has
                     those words
                 </p>
@@ -324,6 +325,11 @@
                     case "participationCertificate":
                         verifyCertificate(value, "Participation certificate", "CERTIFICATE OF PARTICIPATION");
                         break;
+                    case "internOfferLetter":
+                        verifyCertificate(value, "Offer letter", "INTERNSHIP OFFER", true);
+                        break;
+                    default:
+                        throw new Error("Invalid verification link");
                 }
             }).catch(e => {
                 console.error(e)
@@ -332,8 +338,10 @@
         }
 
         const verificationStatus = document.getElementById('verification_status')
-        function showVerificationStatus(status, link) {
+        function showVerificationStatus(status, link, isOfferLetter = false, verifierContent = "CERTIFICATE OF INTERNSHIP") {
             let statusComposition = ''
+            const issuerId = isOfferLetter ? floGlobals.RM_OfferLetterIssuer_id : floGlobals.RM_CertificateIssuer_id
+            const docLabel = isOfferLetter ? 'offer letter' : 'certificate'
             verificationStatus.className = status
             switch (status) {
                 case 'verified':
@@ -348,7 +356,7 @@
                                         <svg class="icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"/><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
                                     </div>
                                     <p>
-                                        Verified that this certificate was <strong>issued by Authorized Blockchain Issuer ID</strong> FFCpiaZi31TpbYw5q5VNk8qJMeDiTLgsrE
+                                        Verified that this ${docLabel} was <strong>issued by Authorized Blockchain Issuer ID</strong> ${issuerId}
                                     </p>
                                 </div>
                                 <div class="step">
@@ -356,7 +364,7 @@
                                         <svg class="icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"/><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
                                     </div>
                                     <p>
-                                        Verified that this certificate was <strong>correctly sent to approved Blockchain ID</strong> FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk, or FDaX363r1ooANA9A2erhehhigNTnidq3o4
+                                        Verified that this ${docLabel} was <strong>correctly sent to approved Blockchain ID</strong> FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk, or FDaX363r1ooANA9A2erhehhigNTnidq3o4
                                     </p>
                                 </div>
                                 <div class="step">
@@ -364,7 +372,7 @@
                                         <svg class="icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"/><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
                                     </div>
                                     <p>
-                                        Verified that <strong>blockchain data starts with CERTIFICATE OF INTERNSHIP</strong>, and verification link has those words
+                                        Verified that <strong>blockchain data starts with ${verifierContent}</strong>, and verification link has those words
                                     </p>
                                 </div>
                             </div>
@@ -389,18 +397,19 @@
         function wait(ms = 200) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
-        function processStatus(iVerify, oVerify, cVerify) {
+        function processStatus(iVerify, oVerify, cVerify, isOfferLetter = false) {
+            const label = isOfferLetter ? "Offer Letter" : "Certificate"
             return new Promise(async (resolve, reject) => {
                 const steps = document.querySelectorAll('.step')
                 await showProcessStatus(steps[0], iVerify)
                 if (!iVerify)
-                    reject("Certificate not issued by authority")
+                    reject(`${label} not issued by authority`)
                 await showProcessStatus(steps[1], oVerify)
                 if (!oVerify)
-                    reject("Certificate not authorised")
+                    reject(`${label} not authorised`)
                 await showProcessStatus(steps[2], cVerify)
                 if (!cVerify)
-                    reject("Certificate Invalid")
+                    reject(`${label} Invalid`)
                 resolve(true)
             })
         }
@@ -417,34 +426,54 @@
             await wait()
         }
 
-        function verifyCertificate(id, certType, verifierContent) {
+        function verifyCertificate(id, certType, verifierContent, isOfferLetter = false) {
+            const expectedIssuer = isOfferLetter ? floGlobals.RM_OfferLetterIssuer_id : floGlobals.RM_CertificateIssuer_id
+            const docLabel = isOfferLetter ? 'offer letter' : 'certificate'
+            document.getElementById('loading_title').textContent = isOfferLetter ? 'Verifying Offer Letter' : 'Verifying Certificate'
+            document.getElementById('loading_subtitle').textContent = `Please wait while we verify your ${docLabel}`
+            document.querySelectorAll('.doc-label').forEach(el => { el.textContent = docLabel })
+            document.getElementById('step_issuer_id').textContent = expectedIssuer
+            document.getElementById('step_prefix').textContent = verifierContent
+
             floBlockchainAPI.getTx(id).then(async tx => {
                 const { vin, vout, time, floData } = tx
-                const iVerify = vin.some(i => i.addresses[0] === floGlobals.RM_CertificateIssuer_id);
+                const iVerify = vin.some(i => i.addresses[0] === expectedIssuer);
                 const oVerify = vout.some(o => [floGlobals.RMincorporationID, floGlobals.RIBC_id].includes(o.scriptPubKey.addresses[0]));
                 const cVerify = floData.startsWith(verifierContent);
-                processStatus(iVerify, oVerify, cVerify).then(() => {
+                processStatus(iVerify, oVerify, cVerify, isOfferLetter).then(() => {
                     console.log(`${certType} (${id}) verified`);
-                    outputUI(verifierContent, time, floData);
+                    outputUI(verifierContent, time, floData, isOfferLetter);
                     let link = getBlockchainLink(`tx/${id}`)
-                    showVerificationStatus('verified', link)
+                    showVerificationStatus('verified', link, isOfferLetter, verifierContent)
                 }).catch((reason) => {
                     showVerificationStatus('error', reason)
                 })
             }).catch(error => {
                 console.error(`${certType} (${id}) not verified`);
-                showVerificationStatus('error', `Incorrect Certificate ID\n${id}`)
+                showVerificationStatus('error', `Incorrect ${isOfferLetter ? 'Offer Letter' : 'Certificate'} ID\n${id}`)
             })
         }
 
-        function outputUI(verifierContent, time, floData) {
+        function outputUI(verifierContent, time, floData, isOfferLetter = false) {
             const content = floData.substring(verifierContent.length).trim();
             const issueTime = `Issued: ${trimDate(time * 1000)}`;
             document.getElementById('cert_type').textContent = verifierContent
             document.getElementById('issue_time').textContent = issueTime
             if (floData.includes('|')) {
-                [certType, floId, name, certPara] = floData.split('|')
-                document.getElementById('cert_text').innerHTML = `<strong>${name}</strong>, FLO ID: <b>${floId}</b> ${certPara}`;
+                const parts = floData.split('|')
+                let floId, name, collegeInfo = '', certPara = ''
+                if (isOfferLetter && parts.length >= 6) {
+                    [, floId, name] = parts
+                    collegeInfo = `${parts[3].trim()} | ${parts[4].trim()}`
+                    certPara = parts.slice(5).join('|')
+                } else if (isOfferLetter && parts.length === 5) {
+                    [, floId, name, collegeInfo, certPara] = parts
+                } else {
+                    [, floId, name, certPara] = parts
+                }
+                const formattedPara = certPara.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                const collegeHtml = collegeInfo ? `<br><span>${collegeInfo}</span>` : ''
+                document.getElementById('cert_text').innerHTML = `<strong>${name}</strong>, FLO ID: <b>${floId}</b>${collegeHtml}<br><br>${formattedPara}`;
             } else
                 document.getElementById('cert_text').innerHTML = content.replace(/([a-zA-Z0-9]){30,36}/, `<strong>$&</strong>`);
         }
