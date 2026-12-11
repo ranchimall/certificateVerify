@@ -341,7 +341,7 @@
         function showVerificationStatus(status, link, isOfferLetter = false, verifierContent = "CERTIFICATE OF INTERNSHIP") {
             let statusComposition = ''
             const issuerId = isOfferLetter ? floGlobals.RM_OfferLetterIssuer_id : floGlobals.RM_CertificateIssuer_id
-            const docLabel = isOfferLetter ? 'offer letter' : 'certificate'
+            const docLabel = isOfferLetter ? 'blockchain offer' : 'certificate'
             verificationStatus.className = status
             switch (status) {
                 case 'verified':
@@ -398,7 +398,7 @@
             return new Promise(resolve => setTimeout(resolve, ms));
         }
         function processStatus(iVerify, oVerify, cVerify, isOfferLetter = false) {
-            const label = isOfferLetter ? "Offer Letter" : "Certificate"
+            const label = isOfferLetter ? "Blockchain Offer" : "Certificate"
             return new Promise(async (resolve, reject) => {
                 const steps = document.querySelectorAll('.step')
                 await showProcessStatus(steps[0], iVerify)
@@ -428,9 +428,11 @@
 
         function verifyCertificate(id, certType, verifierContent, isOfferLetter = false) {
             const expectedIssuer = isOfferLetter ? floGlobals.RM_OfferLetterIssuer_id : floGlobals.RM_CertificateIssuer_id
-            const docLabel = isOfferLetter ? 'offer letter' : 'certificate'
-            document.getElementById('loading_title').textContent = isOfferLetter ? 'Verifying Offer Letter' : 'Verifying Certificate'
-            document.getElementById('loading_subtitle').textContent = `Please wait while we verify your ${docLabel}`
+            const docLabel = isOfferLetter ? 'blockchain offer' : 'certificate'
+            document.getElementById('loading_title').textContent = isOfferLetter ? 'Verifying the Blockchain Offer' : 'Verifying Certificate'
+            document.getElementById('loading_subtitle').textContent = isOfferLetter
+                ? 'Please wait while we verify the blockchain offer'
+                : `Please wait while we verify your ${docLabel}`
             document.querySelectorAll('.doc-label').forEach(el => { el.textContent = docLabel })
             document.getElementById('step_issuer_id').textContent = expectedIssuer
             document.getElementById('step_prefix').textContent = verifierContent
@@ -450,7 +452,7 @@
                 })
             }).catch(error => {
                 console.error(`${certType} (${id}) not verified`);
-                showVerificationStatus('error', `Incorrect ${isOfferLetter ? 'Offer Letter' : 'Certificate'} ID\n${id}`)
+                showVerificationStatus('error', `Incorrect ${isOfferLetter ? 'Blockchain Offer' : 'Certificate'} ID\n${id}`)
             })
         }
 
