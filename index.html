@@ -292,7 +292,7 @@
     </div>
     <script>
         // Set offer letter wording immediately, before external scripts load
-        if (new URLSearchParams(window.location.search).has('internOfferLetter')) {
+        if (new URLSearchParams(window.location.search).has('offer')) {
             document.getElementById('loading_title').textContent = 'Verifying the Blockchain Offer'
             document.getElementById('loading_subtitle').textContent = 'Please wait while we verify the blockchain offer'
             document.querySelectorAll('.doc-label').forEach(el => { el.textContent = 'blockchain offer' })
@@ -335,7 +335,7 @@
                     case "participationCertificate":
                         verifyCertificate(value, "Participation certificate", "CERTIFICATE OF PARTICIPATION");
                         break;
-                    case "internOfferLetter":
+                    case "offer":
                         verifyCertificate(value, "Offer letter", "INTERNSHIP OFFER", true);
                         break;
                     default:
