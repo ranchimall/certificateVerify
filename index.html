@@ -290,6 +290,16 @@
             </div>
         </div>
     </div>
+    <script>
+        // Set offer letter wording immediately, before external scripts load
+        if (new URLSearchParams(window.location.search).has('internOfferLetter')) {
+            document.getElementById('loading_title').textContent = 'Verifying the Blockchain Offer'
+            document.getElementById('loading_subtitle').textContent = 'Please wait while we verify the blockchain offer'
+            document.querySelectorAll('.doc-label').forEach(el => { el.textContent = 'blockchain offer' })
+            document.getElementById('step_issuer_id').textContent = floGlobals.RM_OfferLetterIssuer_id
+            document.getElementById('step_prefix').textContent = 'INTERNSHIP OFFER'
+        }
+    </script>
     <div id="main" class="hidden">
         <div id="verification_status"></div>
         <div id="result_box">
