@@ -436,11 +436,15 @@
             await wait()
         }
 
-        const REVOKED_DOCS = {
-            "629e3282253791da9326a47dca4801d5bcc2108509554c2fe9f2a336a6b2ecf8":
-                "This offer has been revoked because the student's FLO address was changed."
+        const REVOCATION_REASONS = {
+            FLO_ADDRESS_CHANGED: "This offer has been revoked because the student's FLO address was changed.",
+            DUPLICATE_ISSUANCE: "This offer has been revoked because it was issued in error.",
+            OFFER_WITHDRAWN: "This offer has been withdrawn and is no longer valid.",
         }
 
+        const REVOKED_DOCS = {
+            "629e3282253791da9326a47dca4801d5bcc2108509554c2fe9f2a336a6b2ecf8": REVOCATION_REASONS.FLO_ADDRESS_CHANGED,
+        }
         function verifyCertificate(id, certType, verifierContent, isOfferLetter = false) {
             const revokedReason = REVOKED_DOCS[id?.trim().toLowerCase()]
             if (revokedReason) {
