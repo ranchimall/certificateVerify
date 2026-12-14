@@ -436,7 +436,17 @@
             await wait()
         }
 
+        const REVOKED_DOCS = {
+            "629e3282253791da9326a47dca4801d5bcc2108509554c2fe9f2a336a6b2ecf8":
+                "This offer has been revoked because the student's FLO address was changed."
+        }
+
         function verifyCertificate(id, certType, verifierContent, isOfferLetter = false) {
+            const revokedReason = REVOKED_DOCS[id?.trim().toLowerCase()]
+            if (revokedReason) {
+                showVerificationStatus('error', revokedReason)
+               return
+            }
             const expectedIssuer = isOfferLetter ? floGlobals.RM_OfferLetterIssuer_id : floGlobals.RM_CertificateIssuer_id
             const docLabel = isOfferLetter ? 'blockchain offer' : 'certificate'
             document.getElementById('loading_title').textContent = isOfferLetter ? 'Verifying the Blockchain Offer' : 'Verifying Certificate'
